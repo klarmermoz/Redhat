@@ -1,0 +1,10 @@
+# Fichiers générés par Python
+__pycache__/
+*.pyc
+
+# Version navigateur construite par pygbag (se refait avec : python -m pygbag .)
+build/
+
+# Données propres à chaque joueur, créées par le jeu
+sauvegarde.json
+options.json
