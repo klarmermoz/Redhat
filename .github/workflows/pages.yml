@@ -1,0 +1,47 @@
+# Publie le jeu jouable en ligne sur GitHub Pages : https://klarmermoz.github.io/Redhat/
+# À chaque envoi sur la branche main, GitHub construit la version navigateur avec pygbag
+# (comme  python -m pygbag .  sur le PC) puis met le site à jour.
+name: Publier le jeu en ligne
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # permet aussi de relancer la publication à la main depuis GitHub
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Construire la version navigateur avec pygbag
+        run: |
+          pip install pygbag==0.9.3
+          python -m pygbag --build .
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4
